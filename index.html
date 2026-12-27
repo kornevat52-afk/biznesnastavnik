@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ИИ-Бизнес Наставник — Городецкий округ</title>
+<script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #F0F4F8; color: #1E293B; min-height: 100vh; display: flex; flex-direction: column; }
+  .header { background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%); color: #FFFFFF; padding: 44px 16px 14px 16px; text-align: center; box-shadow: 0 2px 10px rgba(30, 58, 138, 0.2); }
+  .header h1 { font-size: 18px; font-weight: 700; margin-bottom: 3px; }
+  .header p { font-size: 12px; opacity: 0.92; }
+  .container { max-width: 640px; width: 100%; margin: 0 auto; padding: 12px; flex: 1; display: flex; flex-direction: column; }
+  .card { background: #FFFFFF; border-radius: 16px; padding: 20px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); border: 1px solid #E2E8F0; }
+  .badge { display: inline-block; background: #DBEAFE; color: #1E40AF; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; text-transform: uppercase; }
+  .title { font-size: 19px; font-weight: 700; color: #0F172A; margin-bottom: 8px; }
+  .desc { font-size: 14px; color: #475569; line-height: 1.5; margin-bottom: 14px; }
+  .list { list-style: none; margin-bottom: 18px; }
+  .list li { font-size: 13px; color: #334155; padding: 5px 0 5px 22px; position: relative; }
+  .list li::before { content: "✓"; position: absolute; left: 0; color: #2563EB; font-weight: bold; }
+  .btn-pay { display: block; width: 100%; background: #2563EB; color: #FFFFFF; text-align: center; text-decoration: none; font-weight: 600; font-size: 15px; padding: 14px; border-radius: 12px; margin-bottom: 16px; border: none; cursor: pointer; }
+  .divider { text-align: center; font-size: 12px; color: #64748B; margin-bottom: 8px; }
+  .input-key { width: 100%; padding: 13px 14px; border: 1.5px solid #CBD5E1; border-radius: 12px; font-size: 15px; margin-bottom: 10px; outline: none; text-align: center; text-transform: uppercase; }
+  .input-key:focus { border-color: #2563EB; }
+  .btn-activate { width: 100%; background: #1E3A8A; color: #FFFFFF; font-weight: 600; font-size: 15px; padding: 14px; border-radius: 12px; border: none; cursor: pointer; }
+  .err { color: #DC2626; font-size: 13px; text-align: center; margin-top: 8px; display: none; }
+  #app-screen { display: none; flex-direction: column; height: calc(100vh - 105px); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 8px; -webkit-overflow-scrolling: touch; }
+  .chip { background: #FFFFFF; border: 1px solid #BFDBFE; color: #1E40AF; font-size: 12px; font-weight: 500; padding: 7px 12px; border-radius: 20px; white-space: nowrap; cursor: pointer; flex-shrink: 0; }
+  .chip:active { background: #DBEAFE; }
+  .chat-box { flex: 1; background: #FFFFFF; border-radius: 16px; border: 1px solid #E2E8F0; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; margin-bottom: 10px; }
+  .msg-wrap { display: flex; flex-direction: column; max-width: 88%; }
+  .msg-wrap-bot { align-self: flex-start; }
+  .msg-wrap-user { align-self: flex-end; }
+  .msg { padding: 12px 14px; border-radius: 14px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; word-wrap: break-word; }
+  .msg-bot { background: #EFF6FF; color: #1E293B; border-bottom-left-radius: 4px; border: 1px solid #DBEAFE; }
+  .msg-user { background: #2563EB; color: #FFFFFF; border-bottom-right-radius: 4px; }
+  .speak-btn { align-self: flex-start; margin-top: 5px; background: #F8FAFC; border: 1px solid #CBD5E1; color: #334155; font-size: 11px; padding: 4px 10px; border-radius: 12px; cursor: pointer; }
+  .voice-hint { font-size: 11px; color: #64748B; text-align: center; margin-bottom: 6px; min-height: 14px; }
+  .input-row { display: flex; gap: 6px; align-items: center; }
+  .btn-mic { background: #EFF6FF; color: #1E40AF; border: 1.5px solid #BFDBFE; border-radius: 12px; width: 44px; height: 44px; font-size: 18px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  .btn-mic.recording { background: #FEE2E2; border-color: #EF4444; color: #DC2626; animation: pulse 1s infinite; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .chat-input { flex: 1; padding: 11px 12px; border: 1.5px solid #CBD5E1; border-radius: 12px; font-size: 14px; outline: none; background: #FFFFFF; height: 44px; }
+  .chat-input:focus { border-color: #2563EB; }
+  .btn-send { background: #2563EB; color: #FFFFFF; border: none; border-radius: 12px; padding: 0 14px; height: 44px; font-weight: 600; font-size: 14px; cursor: pointer; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>ИИ-Бизнес Наставник 24/7</h1>
+  <p>Городецкий округ • Центр «Мой бизнес»</p>
+</div>
+
+<div class="container">
+  <div id="lock-screen" class="card">
+    <span class="badge">Для предпринимателей и самозанятых</span>
+    <div class="title">Личный советник по бизнесу, налогам и мерам поддержки</div>
+    <div class="desc">Подробные разборы по законодательству РФ (2026–2027 гг.), расчёт прибыли без убытков и программы поддержки Городецкого округа.</div>
+    <ul class="list">
+      <li>Субсидии, соцконтракт (до 350 000 ₽) и услуги «Мой бизнес»</li>
+      <li>Подробный расчёт точки безубыточности и маржи</li>
+      <li>Налоги 2026–2027 гг. (УСН, НДС, АУСН, патент, самозанятость)</li>
+      <li>Голосовой ввод вопросов и озвучка ответов вслух</li>
+    </ul>
+    <a href="https://vk.ru/app5898182_-155381161#s=4144986" onclick="window.top.location.href=this.href; return false;" class="btn-pay">Оплатить доступ (300 ₽)</a>
+    <div class="divider">Уже оплатили? Введите ваш ключ доступа:</div>
+    <input type="text" id="keyInput" class="input-key" placeholder="XXXX-2027">
+    <button type="button" id="btnActivate" onclick="checkPassword()" class="btn-activate">Активировать доступ</button>
+    <div id="errMsg" class="err">Неверный ключ доступа. Проверьте правильность ввода.</div>
+  </div>
+
+  <div id="app-screen">
+    <div class="chips">
+      <div class="chip" onclick="askPreset('Какие субсидии, гранты, соцконтракт и бесплатные услуги доступны бизнесу в Городецком округе и центре Мой бизнес?')">Субсидии Городца</div>
+      <div class="chip" onclick="askPreset('Расскажи подробно про патент (ПСН), УСН, НДС и АУСН в Нижегородской области в 2026-2027 году. Кому что выгодно?')">Патент и налоги</div>
+      <div class="chip" onclick="askPreset('Помоги рассчитать точку безубыточности для моего бизнеса и объясни подробно, как не уйти в убытки и кассовый разрыв. Задай мне уточняющие вопросы по моим цифрам.')">Без убытков</div>
+      <div class="chip" onclick="askPreset('Какие требования по маркировке Честный ЗНАК, онлайн-кассам 54-ФЗ и персональным данным 152-ФЗ нужно проверить бизнесу в 2026-2027 году?')">Маркировка и 152-ФЗ</div>
+    </div>
+
+    <div id="chatBox" class="chat-box">
+      <div class="msg-wrap msg-wrap-bot">
+        <div class="msg msg-bot">Здравствуйте! Я ваш ИИ-Бизнес Наставник по Городецкому муниципальному округу Нижегородской области.
+
+Я не просто даю сухие справки, а помогаю разобраться в вашей ситуации как живой наставник: распишу шаги, помогу посчитать прибыль без убытков и подскажу региональные меры поддержки.
+
+Нажмите на микрофон 🎤 (или на значок микрофона на клавиатуре телефона), либо выберите тему сверху!</div>
+        <button type="button" class="speak-btn" onclick="speakText(this)">🔊 Озвучить</button>
+      </div>
+    </div>
+
+    <div id="voiceHint" class="voice-hint"></div>
+    <div class="input-row">
+      <button type="button" id="btnMic" class="btn-mic" onclick="toggleVoice()" title="Голосовой ввод">🎤</button>
+      <input type="text" id="userInput" class="chat-input" placeholder="Спросите голосом или текстом...">
+      <button type="button" id="btnSend" class="btn-send" onclick="sendMessage()">Отправить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  try {
+    if (window.vkBridge) {
+      window.vkBridge.send('VKWebAppInit');
+    }
+  } catch (e) {}
+
+  var FUNC_URL = 'https://functions.yandexcloud.net/d4efvkss06s3vjrqc7r1';
+  var VALID_KEYS = ['PROFIT', 'PROFIT27', 'GORODETS27', 'BIZ2027', 'START2027', 'VIP777'];
+  var chatHistory = [];
+
+  function unlockApp() {
+    document.getElementById('lock-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'flex';
+  }
+
+  function checkPassword() {
+    var input = document.getElementById('keyInput');
+    var code = (input.value || '').trim().toUpperCase();
+    if (VALID_KEYS.indexOf(code) !== -1) {
+      try { localStorage.setItem('mentor_ok_v2', '1'); } catch (e) {}
+      document.getElementById('errMsg').style.display = 'none';
+      unlockApp();
+    } else {
+      document.getElementById('errMsg').style.display = 'block';
+    }
+  }
+
+  document.getElementById('keyInput').onkeypress = function(e) {
+    if (e.key === 'Enter') checkPassword();
+  };
+
+  try {
+    if (localStorage.getItem('mentor_ok_v2') === '1') {
+      unlockApp();
+    }
+  } catch (e) {}
+
+  function addMessage(text, isUser) {
+    var box = document.getElementById('chatBox');
+    var wrap = document.createElement('div');
+    wrap.className = isUser ? 'msg-wrap msg-wrap-user' : 'msg-wrap msg-wrap-bot';
+
+    var div = document.createElement('div');
+    div.className = isUser ? 'msg msg-user' : 'msg msg-bot';
+    div.textContent = text;
+    wrap.appendChild(div);
+
+    if (!isUser) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'speak-btn';
+      btn.textContent = '🔊 Озвучить ответ';
+      btn.onclick = function() { speakText(btn); };
+      wrap.appendChild(btn);
+    }
+
+    box.appendChild(wrap);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function sendMessage(customText) {
+    var input = document.getElementById('userInput');
+    var text = customText || input.value.trim();
+    if (!text) return;
+    if (!customText) input.value = '';
+
+    addMessage(text, true);
+    var waitMsg = addMessage('Изучаю вопрос и готовлю подробный разбор...', false);
+
+    fetch(FUNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: text,
+        history: chatHistory.slice(-6)
+      })
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      var answer = data.reply || 'Не удалось получить ответ. Попробуйте ещё раз.';
+      waitMsg.textContent = answer;
+      chatHistory.push({ role: 'user', text: text });
+      chatHistory.push({ role: 'assistant', text: answer });
+      var box = document.getElementById('chatBox');
+      box.scrollTop = box.scrollHeight;
+    })
+    .catch(function() {
+      waitMsg.textContent = 'Ошибка соединения с сервером. Проверьте интернет и попробуйте снова.';
+    });
+  }
+
+  function askPreset(q) {
+    sendMessage(q);
+  }
+
+  document.getElementById('userInput').onkeypress = function(e) {
+    if (e.key === 'Enter') sendMessage();
+  };
+
+  var recognition = null;
+  var isRecording = false;
+
+  function toggleVoice() {
+    var hint = document.getElementById('voiceHint');
+    var btn = document.getElementById('btnMic');
+    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      hint.textContent = 'В мобильном ВК нажмите на значок микрофона прямо на клавиатуре телефона 🎙️';
+      document.getElementById('userInput').focus();
+      return;
+    }
+
+    if (isRecording && recognition) {
+      recognition.stop();
+      return;
+    }
+
+    try {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'ru-RU';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = function() {
+        isRecording = true;
+        btn.classList.add('recording');
+        hint.textContent = 'Слушаю... Говорите ваш вопрос';
+      };
+
+      recognition.onresult = function(event) {
+        var transcript = event.results[0][0].transcript;
+        document.getElementById('userInput').value = transcript;
+        hint.textContent = '';
+        sendMessage(transcript);
+      };
+
+      recognition.onerror = function() {
+        hint.textContent = 'Не удалось включить микрофон браузера. Используйте микрофон на клавиатуре телефона 🎙️';
+      };
+
+      recognition.onend = function() {
+        isRecording = false;
+        btn.classList.remove('recording');
+        if (hint.textContent === 'Слушаю... Говорите ваш вопрос') {
+          hint.textContent = '';
+        }
+      };
+
+      recognition.start();
+    } catch (err) {
+      hint.textContent = 'Нажмите в поле ввода и используйте микрофон на клавиатуре телефона 🎙️';
+    }
+  }
+
+  function speakText(btn) {
+    if (!window.speechSynthesis) {
+      alert('Озвучка не поддерживается в этом браузере.');
+      return;
+    }
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+      btn.textContent = '🔊 Озвучить ответ';
+      return;
+    }
+    var text = btn.parentElement.querySelector('.msg').textContent;
+    var cleanText = text.replace(/[*#_]/g, '');
+    var utter = new SpeechSynthesisUtterance(cleanText);
+    utter.lang = 'ru-RU';
+    utter.rate = 1.02;
+    utter.onstart = function() { btn.textContent = '⏹ Остановить'; };
+    utter.onend = function() { btn.textContent = '🔊 Озвучить ответ'; };
+    utter.onerror = function() { btn.textContent = '🔊 Озвучить ответ'; };
+    window.speechSynthesis.speak(utter);
+  }
+</script>
+</body>
+</html>
