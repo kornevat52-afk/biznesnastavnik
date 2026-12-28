@@ -278,6 +278,89 @@
     utter.onerror = function() { btn.textContent = '🔊 Озвучить ответ'; };
     window.speechSynthesis.speak(utter);
   }
+</script> 
+ <style>
+  .export-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #DBEAFE; }
+  .exp-btn { background: #FFFFFF; border: 1px solid #93C5FD; color: #1E40AF; font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 8px; cursor: pointer; }
+  .exp-btn:hover { background: #EFF6FF; }
+</style>
+<script>
+(function() {
+  function downloadBlob(content, mime, filename) {
+    var blob = new Blob(['\ufeff' + content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+  }
+
+  function formatDocHtml(text) {
+    var safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+    return '<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;line-height:1.5;color:#111;padding:24px;}h2{color:#1E3A8A;border-bottom:2px solid #2563EB;padding-bottom:6px;}.foot{margin-top:24px;font-size:12px;color:#555;border-top:1px solid #ccc;padding-top:8px;}</style></head><body><h2>МБУ «Бизнес-инкубатор Городецкого муниципального округа»</h2><div>' + safe + '</div><div class="foot">Сформировано ИИ-Бизнес Наставником • г. Городец, ул. Новая, д. 106, оф. 204 • тел. 8 (83161) 9-70-40</div></body></html>';
+  }
+
+  function attachExportButtons(msgEl) {
+    if (!msgEl || msgEl.dataset.exportReady) return;
+    var txt = (msgEl.innerText || '').trim();
+    if (!txt || txt.indexOf('Анализирую') !== -1 || txt.indexOf('Здравствуйте! Я ваш') !== -1) return;
+    msgEl.dataset.exportReady = '1';
+
+    var bar = document.createElement('div');
+    bar.className = 'export-bar';
+
+    var bDoc = document.createElement('button');
+    bDoc.className = 'exp-btn';
+    bDoc.textContent = '📄 Word';
+    bDoc.onclick = function() { downloadBlob(formatDocHtml(txt), 'application/msword;charset=utf-8', 'Biznes_Plan_Gorodets.doc'); };
+
+    var bXls = document.createElement('button');
+    bXls.className = 'exp-btn';
+    bXls.textContent = '📊 Excel';
+    bXls.onclick = function() {
+      var rows = txt.split('\n').map(function(line) {
+        var cols = line.indexOf('|') !== -1 ? line.split('|') : [line];
+        return '<tr>' + cols.map(function(c) { return '<td style="border:1px solid #999;padding:5px;">' + c.trim() + '</td>'; }).join('') + '</tr>';
+      }).join('');
+      downloadBlob('<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table>' + rows + '</table></body></html>', 'application/vnd.ms-excel;charset=utf-8', 'Raschet_Gorodets.xls');
+    };
+
+    var bPdf = document.createElement('button');
+    bPdf.className = 'exp-btn';
+    bPdf.textContent = '🖨️ PDF';
+    bPdf.onclick = function() {
+      var w = window.open('', '_blank');
+      if (w) { w.document.write(formatDocHtml(txt)); w.document.close(); w.focus(); setTimeout(function() { w.print(); }, 300); }
+    };
+
+    var bCopy = document.createElement('button');
+    bCopy.className = 'exp-btn';
+    bCopy.textContent = '📋 Копировать';
+    bCopy.onclick = function() {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      bCopy.textContent = '✅ Скопировано';
+      setTimeout(function() { bCopy.textContent = '📋 Копировать'; }, 2000);
+    };
+
+    bar.appendChild(bDoc);
+    bar.appendChild(bXls);
+    bar.appendChild(bPdf);
+    bar.appendChild(bCopy);
+    msgEl.appendChild(bar);
+  }
+
+  var box = document.getElementById('chatBox');
+  if (box) {
+    new MutationObserver(function() {
+      setTimeout(function() {
+        var bots = box.querySelectorAll('.msg-bot');
+        for (var i = 0; i < bots.length; i++) attachExportButtons(bots[i]);
+      }, 400);
+    }).observe(box, { childList: true, subtree: true, characterData: true });
+  }
+})();
 </script>
 </body>
 </html>
