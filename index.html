@@ -1,269 +1,279 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ИИ-Бизнес Наставник — Городецкий округ</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
-      background: #f4f6f9;
-      color: #1a1a1a;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-    }
-    header {
-      background: #0b5fff;
-      color: #fff;
-      padding: 14px 20px;
-      font-weight: 600;
-      font-size: 16px;
-      box-shadow: 0 2px 8px rgba(0,0,0,.1);
-    }
-    header small { display: block; font-weight: 400; opacity: .85; font-size: 12px; margin-top: 2px; }
-    #chat {
-      flex: 1;
-      overflow-y: auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .msg {
-      max-width: 85%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-wrap: break-word;
-      font-size: 14px;
-    }
-    .msg.user { align-self: flex-end; background: #0b5fff; color: #fff; border-bottom-right-radius: 4px; }
-    .msg.assistant { align-self: flex-start; background: #fff; border: 1px solid #e0e4ea; border-bottom-left-radius: 4px; }
-    .msg.error { background: #ffe5e5; border-color: #ffb3b3; color: #900; }
-    .download-btn {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 8px 14px;
-      background: #0a8f4f;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .download-btn:hover { background: #087a43; }
-    .files-info {
-      font-size: 11px;
-      color: #666;
-      margin-top: 6px;
-    }
-    .composer {
-      background: #fff;
-      border-top: 1px solid #e0e4ea;
-      padding: 10px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .composer-row { display: flex; gap: 8px; align-items: flex-end; }
-    textarea {
-      flex: 1;
-      resize: none;
-      border: 1px solid #cfd6e0;
-      border-radius: 8px;
-      padding: 10px;
-      font-family: inherit;
-      font-size: 14px;
-      min-height: 44px;
-      max-height: 140px;
-    }
-    button {
-      background: #0b5fff;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 18px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:disabled { opacity: .5; cursor: not-allowed; }
-    .file-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: #0b5fff;
-      cursor: pointer;
-      padding: 6px 10px;
-      border: 1px dashed #0b5fff;
-      border-radius: 8px;
-    }
-    .file-label input { display: none; }
-    .file-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      background: #eef3ff;
-      border: 1px solid #c9d8ff;
-      border-radius: 14px;
-      padding: 4px 10px;
-      font-size: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .chip button {
-      background: none;
-      color: #0b5fff;
-      border: none;
-      padding: 0;
-      font-size: 14px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ИИ-Бизнес Наставник 24/7</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #F0F4F8; color: #1E293B; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .header { background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%); color: #FFF; padding: 14px 16px; text-align: center; box-shadow: 0 2px 10px rgba(30, 58, 138, 0.2); flex-shrink: 0; }
+  .header h1 { font-size: 17px; font-weight: 800; letter-spacing: 0.2px; }
+  .header p { font-size: 11.5px; color: #DBEAFE; margin-top: 2px; }
+  .tabs { display: flex; gap: 6px; padding: 10px 12px; background: #FFF; border-bottom: 1px solid #E2E8F0; overflow-x: auto; flex-shrink: 0; justify-content: center; }
+  .tab-btn { background: #EFF6FF; border: 1px solid #BFDBFE; color: #1D4ED8; padding: 7px 11px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .tab-btn:active { background: #DBEAFE; }
+  #chatBox { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { max-width: 88%; padding: 12px 14px; border-radius: 16px; font-size: 14.5px; line-height: 1.48; word-wrap: break-word; white-space: pre-wrap; }
+  .msg-bot { background: #FFFFFF; color: #1E293B; align-self: flex-start; border-bottom-left-radius: 4px; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); border: 1px solid #E2E8F0; }
+  .msg-user { background: #2563EB; color: #FFFFFF; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .voice-btn { margin-top: 8px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; padding: 5px 10px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  .export-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #DBEAFE; }
+  .exp-btn { background: #FFFFFF; border: 1px solid #93C5FD; color: #1E40AF; font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 8px; cursor: pointer; }
+  .exp-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .download-btn { display: inline-block; margin-top: 8px; padding: 8px 14px; background: #0A8F4F; color: #FFF; text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: 700; }
+  .download-btn:hover { background: #087A43; }
+  .files-info { font-size: 11px; color: #64748B; margin-top: 6px; }
+  .input-area { background: #FFFFFF; padding: 10px 12px; border-top: 1px solid #E2E8F0; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+  .file-row { display: flex; align-items: center; gap: 8px; }
+  .file-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #1D4ED8; cursor: pointer; padding: 6px 10px; border: 1px dashed #93C5FD; border-radius: 16px; background: #EFF6FF; font-weight: 600; }
+  .file-label input { display: none; }
+  .file-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #EEF3FF; border: 1px solid #C9D8FF; border-radius: 14px; padding: 4px 10px; font-size: 11.5px; display: inline-flex; align-items: center; gap: 6px; color: #1E3A8A; }
+  .chip button { background: none; color: #1D4ED8; border: none; padding: 0; font-size: 13px; cursor: pointer; }
+  .input-row { display: flex; gap: 8px; align-items: center; }
+  #userInput { flex: 1; border: 1px solid #CBD5E1; border-radius: 22px; padding: 11px 15px; font-size: 15px; outline: none; background: #F8FAFC; }
+  #userInput:focus { border-color: #2563EB; background: #FFF; }
+  #sendBtn { background: #2563EB; color: #FFF; border: none; border-radius: 22px; padding: 11px 18px; font-size: 14px; font-weight: 700; cursor: pointer; }
+  #sendBtn:disabled { background: #94A3B8; }
+</style>
 </head>
 <body>
-  <header>
-    ИИ-Бизнес Наставник
-    <small>Центр «Мой бизнес» · МБУ «Бизнес-инкубатор Городецкого округа»</small>
-  </header>
 
-  <div id="chat"></div>
+<div class="header">
+  <h1>ИИ-Бизнес Наставник 24/7</h1>
+  <p>Городецкий округ • Центр «Мой бизнес»</p>
+</div>
 
-  <div class="composer">
+<div class="tabs">
+  <button class="tab-btn" onclick="askTopic('Какие меры поддержки, гранты и субсидии доступны предпринимателям в Городце и Нижегородской области в 2027 году?')">Субсидии Городца</button>
+  <button class="tab-btn" onclick="askTopic('Помоги подобрать выгодную систему налогообложения на 2027 год (УСН, патент, АУСН, самозанятость) и рассчитать налоги.')">Патент и налоги</button>
+  <button class="tab-btn" onclick="askTopic('Помоги рассчитать точку безубыточности моего бизнеса и составить примерный бизнес-план.')">Без убытков</button>
+</div>
+
+<div id="chatBox">
+  <div class="msg msg-bot">Здравствуйте! Я ваш ИИ-Бизнес Наставник по Городецкому муниципальному округу Нижегородской области.
+
+Помогу подобрать субсидии и соцконтракт (до 350 000 ₽), разобраться в налогах 2027 года, маркировке, 152-ФЗ, посчитать точку безубыточности или собрать черновик бизнес-плана.
+
+Бизнес-план я сразу оформлю в документ Word — появится кнопка «Скачать .docx».
+Можно приложить PDF (договор, смету, выписку) — я его проанализирую.
+
+Напишите свой вопрос (на телефоне удобно надиктовать через микрофон 🎙 на клавиатуре) или выберите тему сверху!</div>
+</div>
+
+<div class="input-area">
+  <div class="file-row">
+    <label class="file-label">
+      📎 Прикрепить PDF
+      <input type="file" id="pdfInput" accept="application/pdf" multiple />
+    </label>
     <div class="file-chips" id="fileChips"></div>
-    <div class="composer-row">
-      <label class="file-label">
-        📎 PDF
-        <input type="file" id="pdfInput" accept="application/pdf" multiple />
-      </label>
-      <textarea id="input" placeholder="Опишите задачу: например, «Составь бизнес-план для соцконтракта: парикмахерские услуги, выручка 80 тыс. руб./мес.»"></textarea>
-      <button id="sendBtn">Отправить</button>
-    </div>
   </div>
+  <div class="input-row">
+    <input type="text" id="userInput" placeholder="Напишите или надиктуйте вопрос..." onkeypress="if(event.key==='Enter') sendMessage()">
+    <button id="sendBtn" onclick="sendMessage()">Отправить</button>
+  </div>
+</div>
 
-  <script>
-    const chat = document.getElementById('chat');
-    const input = document.getElementById('input');
-    const sendBtn = document.getElementById('sendBtn');
-    const pdfInput = document.getElementById('pdfInput');
-    const fileChips = document.getElementById('fileChips');
+<script>
+try { if (window.vkBridge) window.vkBridge.send('VKWebAppInit'); } catch (e) {}
 
-    const chatHistory = [];
-    let pendingFiles = [];
+// ВАЖНО: фронт НЕ должен ходить напрямую в Yandex Cloud с API-ключом.
+// Укажите здесь URL вашей серверной функции (Netlify / Vercel / свой прокси).
+const API_URL = '/.netlify/functions/handler';
 
-    function addMessage(role, text, extra = null) {
-      const div = document.createElement('div');
-      div.className = 'msg ' + role;
-      div.textContent = text;
+let chatHistory = [];
+let pendingFiles = [];
 
-      if (extra && extra.docx) {
-        const a = document.createElement('a');
-        a.href = 'data:' + extra.docx.mime + ';base64,' + extra.docx.dataBase64;
-        a.download = extra.docx.filename;
-        a.textContent = '⬇ Скачать бизнес-план (.docx)';
-        a.className = 'download-btn';
-        div.appendChild(document.createElement('br'));
-        div.appendChild(a);
-      }
+function askTopic(text) {
+  document.getElementById('userInput').value = text;
+  sendMessage();
+}
 
-      if (extra && extra.filesProcessed && extra.filesProcessed.length) {
-        const info = document.createElement('div');
-        info.className = 'files-info';
-        info.textContent = 'Обработано файлов: ' + extra.filesProcessed.map(f =>
-          f.error ? (f.name + ' — ' + f.error) : (f.name + ' (' + f.chars + ' симв.)')
-        ).join('; ');
-        div.appendChild(info);
-      }
+function speakText(text, btn) {
+  if (!('speechSynthesis' in window)) return;
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    btn.innerText = '🔊 Озвучить';
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ru-RU';
+  u.onend = () => { btn.innerText = '🔊 Озвучить'; };
+  btn.innerText = '⏹ Стоп';
+  window.speechSynthesis.speak(u);
+}
 
-      chat.appendChild(div);
-      chat.scrollTop = chat.scrollHeight;
-    }
+function downloadBlob(content, mime, filename) {
+  const blob = new Blob(['\ufeff' + content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
+}
 
-    function renderChips() {
-      fileChips.innerHTML = '';
-      pendingFiles.forEach((f, idx) => {
-        const chip = document.createElement('span');
-        chip.className = 'chip';
-        chip.textContent = f.name;
-        const rm = document.createElement('button');
-        rm.textContent = '✕';
-        rm.onclick = () => { pendingFiles.splice(idx, 1); renderChips(); };
-        chip.appendChild(rm);
-        fileChips.appendChild(chip);
-      });
-    }
+function formatDocHtml(text) {
+  const safe = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+  return '<html><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;line-height:1.5;color:#111;padding:24px;}h2{color:#1E3A8A;border-bottom:2px solid #2563EB;padding-bottom:6px;}.foot{margin-top:24px;font-size:12px;color:#555;border-top:1px solid #ccc;padding-top:8px;}</style></head><body><h2>МБУ «Бизнес-инкубатор Городецкого муниципального округа»</h2><div>' + safe + '</div><div class="foot">Сформировано ИИ-Бизнес Наставником • г. Городец, ул. Новая, д. 106, оф. 204 • тел. 8 (83161) 9-70-40</div></body></html>';
+}
 
-    pdfInput.addEventListener('change', () => {
-      for (const f of Array.from(pdfInput.files || [])) {
-        if (pendingFiles.length >= 3) { alert('Максимум 3 PDF-файла'); break; }
-        if (!f.name.toLowerCase().endsWith('.pdf')) { alert('Только PDF: ' + f.name); continue; }
-        if (f.size > 15 * 1024 * 1024) { alert('Файл больше 15 МБ: ' + f.name); continue; }
-        pendingFiles.push({ file: f, name: f.name, mime: f.type || 'application/pdf' });
-      }
-      renderChips();
-      pdfInput.value = '';
+function renderChips() {
+  const chips = document.getElementById('fileChips');
+  chips.innerHTML = '';
+  pendingFiles.forEach((f, idx) => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.textContent = f.name;
+    const rm = document.createElement('button');
+    rm.textContent = '✕';
+    rm.onclick = () => { pendingFiles.splice(idx, 1); renderChips(); };
+    chip.appendChild(rm);
+    chips.appendChild(chip);
+  });
+}
+
+document.getElementById('pdfInput').addEventListener('change', (e) => {
+  for (const f of Array.from(e.target.files || [])) {
+    if (pendingFiles.length >= 3) { alert('Максимум 3 PDF-файла'); break; }
+    if (!f.name.toLowerCase().endsWith('.pdf')) { alert('Только PDF: ' + f.name); continue; }
+    if (f.size > 15 * 1024 * 1024) { alert('Файл больше 15 МБ: ' + f.name); continue; }
+    pendingFiles.push({ file: f, name: f.name, mime: f.type || 'application/pdf' });
+  }
+  renderChips();
+  e.target.value = '';
+});
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function addBotMessage(text, extra) {
+  const box = document.getElementById('chatBox');
+  const div = document.createElement('div');
+  div.className = 'msg msg-bot';
+  div.innerText = text;
+
+  // Кнопка скачивания настоящего .docx (если сервер его вернул)
+  if (extra && extra.docx) {
+    const a = document.createElement('a');
+    a.href = 'data:' + extra.docx.mime + ';base64,' + extra.docx.dataBase64;
+    a.download = extra.docx.filename;
+    a.textContent = '⬇ Скачать бизнес-план (.docx)';
+    a.className = 'download-btn';
+    div.appendChild(document.createElement('br'));
+    div.appendChild(a);
+  }
+
+  // Информация об обработанных PDF
+  if (extra && extra.filesProcessed && extra.filesProcessed.length) {
+    const info = document.createElement('div');
+    info.className = 'files-info';
+    info.textContent = 'Обработано файлов: ' + extra.filesProcessed.map(f =>
+      f.error ? (f.name + ' — ' + f.error) : (f.name + ' (' + f.chars + ' симв.)')
+    ).join('; ');
+    div.appendChild(info);
+  }
+
+  const vBtn = document.createElement('button');
+  vBtn.className = 'voice-btn';
+  vBtn.innerText = '🔊 Озвучить';
+  vBtn.onclick = () => speakText(text, vBtn);
+  div.appendChild(document.createElement('br'));
+  div.appendChild(vBtn);
+
+  const bar = document.createElement('div');
+  bar.className = 'export-bar';
+
+  const bDoc = document.createElement('button');
+  bDoc.className = 'exp-btn';
+  bDoc.innerText = '📄 Word (HTML)';
+  bDoc.onclick = () => downloadBlob(formatDocHtml(text), 'application/msword;charset=utf-8', 'Biznes_Plan_Gorodets.doc');
+
+  const bXls = document.createElement('button');
+  bXls.className = 'exp-btn';
+  bXls.innerText = '📊 Excel';
+  bXls.onclick = () => {
+    const rows = text.split('\n').map(line => '<tr><td style="border:1px solid #999;padding:5px;">' + line.trim() + '</td></tr>').join('');
+    downloadBlob('<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table>' + rows + '</table></body></html>', 'application/vnd.ms-excel;charset=utf-8', 'Raschet_Gorodets.xls');
+  };
+
+  const bCopy = document.createElement('button');
+  bCopy.className = 'exp-btn';
+  bCopy.innerText = '📋 Копировать';
+  bCopy.onclick = () => {
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+    bCopy.innerText = '✅ Скопировано';
+    setTimeout(() => { bCopy.innerText = '📋 Копировать'; }, 2000);
+  };
+
+  bar.appendChild(bDoc);
+  bar.appendChild(bXls);
+  bar.appendChild(bCopy);
+  div.appendChild(bar);
+
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendMessage() {
+  const inp = document.getElementById('userInput');
+  const btn = document.getElementById('sendBtn');
+  const text = inp.value.trim();
+  if (!text && pendingFiles.length === 0) return;
+
+  const box = document.getElementById('chatBox');
+  const uDiv = document.createElement('div');
+  uDiv.className = 'msg msg-user';
+  uDiv.innerText = text || '(файлы приложены)';
+  box.appendChild(uDiv);
+  inp.value = '';
+  btn.disabled = true;
+
+  // Подготовка файлов
+  const filesPayload = [];
+  for (const pf of pendingFiles) {
+    try {
+      filesPayload.push({ name: pf.name, mime: pf.mime, dataBase64: await fileToBase64(pf.file) });
+    } catch (e) {}
+  }
+  pendingFiles = [];
+  renderChips();
+
+  const loadDiv = document.createElement('div');
+  loadDiv.className = 'msg msg-bot';
+  loadDiv.innerText = '⏳ Наставник готовит ответ...';
+  box.appendChild(loadDiv);
+  box.scrollTop = box.scrollHeight;
+
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, history: chatHistory, files: filesPayload })
     });
-
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(',')[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function send() {
-      const message = input.value.trim();
-      if (!message && pendingFiles.length === 0) return;
-
-      sendBtn.disabled = true;
-      input.value = '';
-
-      const filesPayload = [];
-      for (const pf of pendingFiles) {
-        try {
-          filesPayload.push({ name: pf.name, mime: pf.mime, dataBase64: await fileToBase64(pf.file) });
-        } catch (e) {}
-      }
-      pendingFiles = [];
-      renderChips();
-
-      addMessage('user', message || '(файлы приложены)');
-
-      try {
-        const res = await fetch('/.netlify/functions/handler', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message, history: chatHistory, files: filesPayload })
-        });
-        const data = await res.json();
-
-        if (data.reply) {
-          addMessage('assistant', data.reply, data);
-          chatHistory.push({ role: 'user', text: message });
-          chatHistory.push({ role: 'assistant', text: data.reply });
-          if (chatHistory.length > 12) chatHistory.splice(0, chatHistory.length - 12);
-        } else {
-          addMessage('error', 'Пустой ответ от сервера.');
-        }
-      } catch (e) {
-        addMessage('error', 'Ошибка сети: ' + e.message);
-      } finally {
-        sendBtn.disabled = false;
-      }
-    }
-
-    sendBtn.addEventListener('click', send);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send(); }
-    });
-
-    addMessage('assistant', 'Здравствуйте! Я ИИ-Бизнес Наставник Центра «Мой бизнес» Городецкого округа. Помогу составить бизнес-план для соцконтракта (сразу в Word), разобраться с налогами, 152-ФЗ и мерами поддержки. Можно приложить PDF — договор, смету, выписку — и я его проанализирую.');
-  </script>
+    const data = await res.json();
+    box.removeChild(loadDiv);
+    const reply = data.reply || 'Не удалось получить ответ. Попробуйте ещё раз.';
+    addBotMessage(reply, data);
+    chatHistory.push({ role: 'user', text: text });
+    chatHistory.push({ role: 'assistant', text: reply });
+    if (chatHistory.length > 12) chatHistory.splice(0, chatHistory.length - 12);
+  } catch (e) {
+    box.removeChild(loadDiv);
+    addBotMessage('Ошибка связи с сервером. Проверьте интернет и попробуйте снова.');
+  } finally {
+    btn.disabled = false;
+  }
+}
+</script>
 </body>
 </html>
