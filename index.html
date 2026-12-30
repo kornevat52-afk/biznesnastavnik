@@ -20,7 +20,6 @@
   .voice-btn { margin-top: 8px; background: #F1F5F9; border: 1px solid #CBD5E1; color: #334155; padding: 5px 10px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
   .export-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid #DBEAFE; }
   .exp-btn { background: #FFFFFF; border: 1px solid #93C5FD; color: #1E40AF; font-size: 11px; font-weight: 600; padding: 5px 9px; border-radius: 8px; cursor: pointer; }
-  .exp-btn:disabled { opacity: .5; cursor: not-allowed; }
   .download-btn { display: inline-block; margin-top: 8px; padding: 8px 14px; background: #0A8F4F; color: #FFF; text-decoration: none; border-radius: 8px; font-size: 13px; font-weight: 700; }
   .download-btn:hover { background: #087A43; }
   .files-info { font-size: 11px; color: #64748B; margin-top: 6px; }
@@ -79,9 +78,8 @@
 <script>
 try { if (window.vkBridge) window.vkBridge.send('VKWebAppInit'); } catch (e) {}
 
-// ВАЖНО: фронт НЕ должен ходить напрямую в Yandex Cloud с API-ключом.
-// Укажите здесь URL вашей серверной функции (Netlify / Vercel / свой прокси).
-const API_URL = '/.netlify/functions/handler';
+// ВАША ССЫЛКА НА YANDEX CLOUD FUNCTION
+const API_URL = 'https://functions.yandexcloud.net/d4efvkss06s3vjrqc7r1';
 
 let chatHistory = [];
 let pendingFiles = [];
@@ -162,7 +160,6 @@ function addBotMessage(text, extra) {
   div.className = 'msg msg-bot';
   div.innerText = text;
 
-  // Кнопка скачивания настоящего .docx (если сервер его вернул)
   if (extra && extra.docx) {
     const a = document.createElement('a');
     a.href = 'data:' + extra.docx.mime + ';base64,' + extra.docx.dataBase64;
@@ -173,7 +170,6 @@ function addBotMessage(text, extra) {
     div.appendChild(a);
   }
 
-  // Информация об обработанных PDF
   if (extra && extra.filesProcessed && extra.filesProcessed.length) {
     const info = document.createElement('div');
     info.className = 'files-info';
@@ -238,7 +234,6 @@ async function sendMessage() {
   inp.value = '';
   btn.disabled = true;
 
-  // Подготовка файлов
   const filesPayload = [];
   for (const pf of pendingFiles) {
     try {
